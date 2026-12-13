@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import PythonPracticeLab from "./PythonPracticeLab";
 
 type Course = {
   id: string;
@@ -227,13 +228,14 @@ export default function Home() {
         <footer><span>CIPHERPATH · LEARNING COMMAND CENTER</span><span>Progress stays on this device</span></footer>
       </section>
       {selectedCourse && selectedDetail && <div className="courseOverlay" onClick={() => setSelectedCourseId(null)}>
-        <section className="coursePanel" role="dialog" aria-modal="true" aria-labelledby="course-title" onClick={(event) => event.stopPropagation()}>
+        <section className={selectedCourse.id === "python" ? "coursePanel pythonPanel" : "coursePanel"} role="dialog" aria-modal="true" aria-labelledby="course-title" onClick={(event) => event.stopPropagation()}>
           <div className="panelTop"><span className="courseIcon large" style={{ background: selectedCourse.accent }}>{selectedCourse.title.charAt(0)}</span><button className="panelClose" aria-label="Close course details" onClick={() => setSelectedCourseId(null)}>×</button></div>
           <span className="panelPhase">PHASE {selectedCourse.phase} · {selectedCourse.duration}</span>
           <h2 id="course-title">{selectedCourse.title}</h2>
           <p className="panelProvider">{selectedCourse.subtitle}</p>
           <p className="panelSummary">{selectedDetail.summary}</p>
           <a className="startButton" href={selectedDetail.startUrl} target="_blank" rel="noreferrer">Start course now <span>↗</span></a>
+          {selectedCourse.id === "python" && <PythonPracticeLab />}
           <div className="contentsHead"><span>COURSE CONTENTS</span><span>{selectedDetail.resources.length} modules</span></div>
           <div className="resourceList">{selectedDetail.resources.map((resource, index) => <a key={`${resource.title}-${index}`} href={resource.url} target="_blank" rel="noreferrer">
             <span className="resourceNumber">{String(index + 1).padStart(2, "0")}</span><span className="resourceTitle"><small>{resource.kind}</small><strong>{resource.title}</strong></span><span className="resourceArrow">↗</span>
