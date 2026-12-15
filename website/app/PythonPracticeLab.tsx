@@ -74,6 +74,51 @@ const workflow = [
   ["Document and publish", "Write a README with the problem, approach, usage, test evidence, lessons learned, and limitations; then commit and push to GitHub."],
 ] as const;
 
+function BillSplitterVisual() {
+  const [subtotal, setSubtotal] = useState(84.6);
+  const [taxRate, setTaxRate] = useState(8.25);
+  const [tipRate, setTipRate] = useState(18);
+  const [people, setPeople] = useState(4);
+  const [uneven, setUneven] = useState(false);
+  const [weights, setWeights] = useState([1, 2, 1, 1, 1, 1]);
+
+  const subtotalCents = Math.max(0, Math.round((Number(subtotal) || 0) * 100));
+  const taxCents = Math.round(subtotalCents * Math.max(0, taxRate) / 100);
+  const tipCents = Math.round(subtotalCents * Math.max(0, tipRate) / 100);
+  const totalCents = subtotalCents + taxCents + tipCents;
+  const activeWeights = Array.from({ length: people }, (_, index) => uneven ? Math.max(1, weights[index] ?? 1) : 1);
+  const weightTotal = activeWeights.reduce((sum, weight) => sum + weight, 0);
+  const shares = activeWeights.map((weight) => Math.floor(totalCents * weight / weightTotal));
+  let remainder = totalCents - shares.reduce((sum, share) => sum + share, 0);
+  for (let index = 0; remainder > 0; index = (index + 1) % shares.length) { shares[index] += 1; remainder -= 1; }
+  const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+
+  return <section className="billVisual" aria-labelledby="bill-visual-title">
+    <div className="billVisualIntro"><span>INTERACTIVE PROBLEM PREVIEW</span><h2 id="bill-visual-title">See the café problem before you code it</h2><p>Change the bill, tip, diners, or split method. Watch the receipt become exact per-person amounts—the behavior your Python program will need to reproduce.</p></div>
+    <div className="billVisualStage">
+      <div className="cafeScene" aria-hidden="true"><div className="cafeAwning"><i /><i /><i /><i /><i /></div><div className="cafeSign">NEIGHBORHOOD CAFÉ</div><div className="cafeTable"><span>☕</span><span>🥐</span></div></div>
+      <div className="receiptCard">
+        <div className="receiptTop"><strong>TABLE 07</strong><span>Lunch bill</span></div>
+        <label>Food & drinks <span>$<input type="number" min="0" step="0.01" value={subtotal} onChange={(event) => setSubtotal(Number(event.target.value))} /></span></label>
+        <label>Tax <span><input type="number" min="0" step="0.25" value={taxRate} onChange={(event) => setTaxRate(Number(event.target.value))} />%</span></label>
+        <label>Tip <span><input type="number" min="0" step="1" value={tipRate} onChange={(event) => setTipRate(Number(event.target.value))} />%</span></label>
+        <div className="receiptMath"><span>Tax</span><b>{money(taxCents)}</b><span>Tip</span><b>{money(tipCents)}</b></div>
+        <div className="receiptTotal"><span>TOTAL</span><strong>{money(totalCents)}</strong></div>
+      </div>
+      <div className="splitControls">
+        <label className="dinerControl"><span>Diners</span><input type="range" min="1" max="6" value={people} onChange={(event) => setPeople(Number(event.target.value))} /><strong>{people}</strong></label>
+        <div className="splitMode" role="group" aria-label="Split method"><button className={!uneven ? "active" : ""} onClick={() => setUneven(false)}>Equal split</button><button className={uneven ? "active" : ""} onClick={() => setUneven(true)}>Weighted split</button></div>
+        <div className="dinerGrid">{shares.map((share, index) => <div className="dinerCard" key={index}>
+          <span className="dinerAvatar">{String.fromCodePoint(0x1F464)}</span><small>Diner {index + 1}</small><strong>{money(share)}</strong>
+          {uneven && <label>Share weight <input aria-label={`Diner ${index + 1} share weight`} type="number" min="1" max="5" value={activeWeights[index]} onChange={(event) => setWeights(weights.map((weight, weightIndex) => weightIndex === index ? Math.max(1, Number(event.target.value)) : weight))} /></label>}
+        </div>)}</div>
+        <div className="splitProof"><span>{shares.map(money).join(" + ")}</span><strong>= {money(totalCents)}</strong><p>Every cent is assigned. Your algorithm must guarantee this equality—even when division leaves a remainder.</p></div>
+      </div>
+    </div>
+    <div className="visualLesson"><div><span>1</span><p><strong>Collect the choices</strong>Subtotal, tax, tip, diners, and optional weights become program inputs.</p></div><div><span>2</span><p><strong>Calculate in cents</strong>Integer cents avoid surprising floating-point currency errors.</p></div><div><span>3</span><p><strong>Reconcile the remainder</strong>Any leftover cent must be assigned transparently so shares equal the total.</p></div></div>
+  </section>;
+}
+
 type SavedState = Record<string, { completed: boolean[]; notes: string[] }>;
 
 export default function PythonPracticeLab() {
@@ -132,6 +177,7 @@ export default function PythonPracticeLab() {
         <div className="exerciseProgress"><span style={{ width: `${(done / 7) * 100}%` }} /><small>{done} of 7 workflow steps complete</small></div>
       </div>
       <section className="problemNarrative"><span>THE SCENARIO</span><h2>A problem worth solving</h2><p>{exerciseNarratives[selected.id]}</p></section>
+      {selected.id === "receipt-splitter" && <BillSplitterVisual />}
       <div className="problemSpec">
         <div><small>INPUTS</small><p>{selected.inputs}</p></div><div><small>OUTPUTS</small><p>{selected.outputs}</p></div>
         <div className="wide"><small>REQUIREMENTS</small><ul>{selected.requirements.map((item) => <li key={item}>{item}</li>)}</ul></div>
