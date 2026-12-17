@@ -2,7 +2,7 @@
 
 ## Use Cipherpath locally or offline
 
-On macOS, double-click `START-CIPHERPATH.command` in the project’s main folder. It builds the current local version, opens `http://127.0.0.1:3000`, and keeps the website available while its Terminal window remains open.
+On macOS, double-click `START-CIPHERPATH.command` in the project’s main folder. It builds the current local version, opens `http://127.0.0.1:3001`, and keeps the website available while its Terminal window remains open.
 
 The dashboard, exercises, visual scenarios, notes, and progress work without internet access. Links to external courses, videos, GitHub, and other learning resources still require an internet connection.
 

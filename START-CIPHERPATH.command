@@ -22,8 +22,8 @@ fi
 echo "Building the latest local version..."
 npm run build
 
-echo "Opening Cipherpath at http://127.0.0.1:3000"
-(sleep 2; open "http://127.0.0.1:3000") &
+echo "Opening Cipherpath at http://127.0.0.1:3001"
+(sleep 2; open "http://127.0.0.1:3001") &
 
 echo ""
 echo "Cipherpath is running locally."
@@ -31,4 +31,4 @@ echo "Keep this window open while using the website."
 echo "Press Control-C here when you want to stop it."
 echo ""
 
-npm run start -- --host 127.0.0.1
+npm run start -- --host 127.0.0.1 --port 3001
